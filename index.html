@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Abhiram's Clone Agent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f2f4e2;
+      --card-surface: #fcfcf6;
+      --card-inner: #f5f5ec;
+      --border-soft: #d9d6c5;
+      --border-active: #8d6e3f;
+      --text-ink: #1e1b16;
+      --text-muted: #686256;
+      --primary-btn: #9a5b25;
+      --sage-tint: #e8efe1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-ink);
+      padding: 14px 14px 44px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tactile-card {
+      background: var(--card-surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 6px 0 rgba(141, 110, 63, 0.12);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card-surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 11px 14px;
+      box-shadow: 0 4px 0 rgba(141, 110, 63, 0.1);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-ink);
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border-soft);
+      background: var(--card-inner);
+      color: var(--text-ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill.active {
+      background: var(--primary-btn);
+      color: #fff;
+      border-color: var(--primary-btn);
+    }
+
+    .gpu-cluster {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+    }
+
+    .tactile-select {
+      appearance: none;
+      background: var(--card-inner);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 7px 28px 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-ink);
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231e1b16' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--card-inner);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .main-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-bottom: 14px;
+    }
+
+    .selectors-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .full-select {
+      width: 100%;
+      padding: 10px 28px 10px 11px;
+      font-size: 12.5px;
+      border-radius: 15px;
+    }
+
+    .tactile-textarea {
+      width: 100%;
+      min-height: 112px;
+      border-radius: 18px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-ink);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .tactile-textarea:focus {
+      border-color: var(--border-active);
+    }
+
+    .clone-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary-btn);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6c3d15;
+      transition: transform 0.1s ease;
+    }
+
+    .clone-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #6c3d15;
+    }
+    .clone-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .player-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--card-inner);
+      border: 1.5px solid var(--border-soft);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .player-bar audio { width: 100%; height: 36px; }
+
+    .listen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .listen-btn {
+      padding: 13px 10px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background: var(--card-inner);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .listen-btn.recording {
+      background: #dc2626;
+      color: #fff;
+      border-color: #991b1b;
+      animation: pulseMic 1.4s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+
+    .live-box {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transcript-pill {
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--text-ink);
+      min-height: 44px;
+    }
+
+    .memory-selector-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .mem-chip {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-soft);
+      background: var(--card-inner);
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+
+    .mem-chip.selected {
+      background: var(--primary-btn);
+      color: #fff;
+      border-color: var(--primary-btn);
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 12px; }
+    .view-panel.active { display: flex; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .memory-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mem-box {
+      border-radius: 20px;
+      padding: 14px;
+      border: 2px solid rgba(30, 27, 22, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      cursor: pointer;
+    }
+
+    .mem-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .mem-box-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e1b16;
+    }
+
+    .del-x {
+      border: 1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.85);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      color: #b91c1c;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mem-box-text {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #292524;
+      font-weight: 500;
+    }
+
+    .mem-tap-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(30, 27, 22, 0.55);
+      margin-top: 8px;
+    }
+
+    .day-block {
+      background: var(--card-inner);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-ink);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hist-item {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .hist-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-ink);
+    }
+
+    .hist-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sage-tint);
+      color: #365314;
+    }
+
+    .hist-btns { display: flex; gap: 6px; }
+
+    .mini-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary-btn);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .mini-btn.dl {
+      background: var(--sage-tint);
+      color: #1e1b16;
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 22, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card-surface);
+      border-radius: 24px;
+      padding: 20px;
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tactile-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .color-row { display: flex; gap: 10px; }
+
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgba(0,0,0,0.15);
+    }
+
+    .color-dot.selected { border: 3px solid #1e1b16; transform: scale(1.1); }
+
+    .status-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e1b16;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title" id="brandHomeBtn">Abhiram's Clone Agent</span>
+        <button type="button" class="nav-pill" id="btnNavMemory">Memory</button>
+        <button type="button" class="nav-pill" id="btnNavHistory">History</button>
+      </div>
+      <div class="gpu-cluster">
+        <select id="gpuSelect" class="tactile-select" aria-label="Select GPU">
+          <option value="Hugging Face GPU">Hugging Face GPU</option>
+          <option value="My Own PC GPU">My Own PC GPU</option>
+          <option value="Google Free GPU">Google Free GPU</option>
+        </select>
+        <button type="button" class="icon-btn" id="btnOpenGpuModal" title="Setup GPU URL">⚙️</button>
+      </div>
+    </header>
+
+    <main id="view-home" class="view-panel active">
+      <section class="tactile-card">
+        <h1 class="main-heading">Clone your voice from text</h1>
+
+        <div class="selectors-row">
+          <div class="field-wrap">
+            <span class="field-label">Voice Model</span>
+            <select id="modelSelect" class="tactile-select full-select">
+              <option value="F5-TTS (My Own Model)">F5-TTS (My Own Model)</option>
+            </select>
+          </div>
+          <div class="field-wrap">
+            <span class="field-label">Voice Training</span>
+            <select id="sampleSelect" class="tactile-select full-select">
+              <option value="ALL">All Voice Trainings (Auto Blend)</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="cloneText" class="tactile-textarea" placeholder="Type what you want your cloned voice to say..."></textarea>
+
+        <button type="button" id="cloneBtn" class="clone-btn">Clone</button>
+
+        <div id="playerBar" class="player-bar">
+          <audio id="audioPlayer" controls></audio>
+        </div>
+      </section>
+
+      <section class="tactile-card">
+        <div class="listen-grid">
+          <button type="button" id="btnLiveMic" class="listen-btn">🎙️ Live Listen</button>
+          <button type="button" id="btnMeetingListen" class="listen-btn">💻 Listen Through Meeting</button>
+        </div>
+
+        <div class="live-box">
+          <div class="memory-selector-strip" id="memoryStrip">
+            <button type="button" class="mem-chip selected" id="chipGeneralCall">General Call</button>
+          </div>
+
+          <div id="liveTranscript" class="transcript-pill">Tap Live Listen to turn on your phone mic, transcribe live speech, and get 3 instant cloned replies...</div>
+
+          <div id="suggestionsList" class="suggestions-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <section id="view-memory" class="view-panel tactile-card">
+      <div class="panel-header">
+        <h2 class="main-heading" style="margin:0;">Memory</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="nav-pill active" id="btnOpenAddMemory">+ Add Memory</button>
+          <button type="button" class="nav-pill" id="btnBackFromMemory">Back</button>
+        </div>
+      </div>
+      <div id="memoryGrid" class="memory-grid-2x2"></div>
+    </section>
+
+    <section id="view-history" class="view-panel tactile-card">
+      <div class="panel-header">
+        <h2 class="main-heading" style="margin:0;">Weekly History (Mon–Sun)</h2>
+        <button type="button" class="nav-pill" id="btnBackFromHistory">Back</button>
+      </div>
+      <div id="historyContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+  </div>
+
+  <div id="gpuModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="font-family:'Fredoka',sans-serif; font-size:18px;">GPU Endpoint Setup</h3>
+      <p style="font-size:12px; color:#686256;">Currently using <b>Hugging Face GPU</b> for free F5-TTS. Paste your PC URL below when your PC is built.</p>
+      <label class="field-label">My Own PC GPU URL</label>
+      <input id="inputOwnPcUrl" class="tactile-input" placeholder="https://voice.yourdomain.in" />
+      <label class="field-label">Google Free GPU URL (Optional Colab)</label>
+      <input id="inputColabUrl" class="tactile-input" placeholder="https://xxxx.gradio.live" />
+      <label class="field-label">Hugging Face Free Space</label>
+      <input id="inputHfSpace" class="tactile-input" value="mrfakename/E2-F5-TTS" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="nav-pill" id="btnCancelGpu">Cancel</button>
+        <button type="button" class="nav-pill active" id="btnSaveGpu">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="memoryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="font-family:'Fredoka',sans-serif; font-size:18px;">New Memory Topic</h3>
+      <input id="memNameInput" class="tactile-input" placeholder="Topic Name (e.g. Client Call)" />
+      <div class="field-label">Select Box Color</div>
+      <div class="color-row" id="colorPicker">
+        <div class="color-dot selected" data-color="#d9f0c7" style="background:#d9f0c7;"></div>
+        <div class="color-dot" data-color="#cfe8fc" style="background:#cfe8fc;"></div>
+        <div class="color-dot" data-color="#fdf0b2" style="background:#fdf0b2;"></div>
+        <div class="color-dot" data-color="#fad4e4" style="background:#fad4e4;"></div>
+        <div class="color-dot" data-color="#e3d7fc" style="background:#e3d7fc;"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+        <button type="button" class="nav-pill" id="btnCancelMemory">Cancel</button>
+        <button type="button" id="saveMemTopicBtn" class="nav-pill active">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="commentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="commentModalTitle" style="font-family:'Fredoka',sans-serif; font-size:18px;">Memory Comment</h3>
+      <textarea id="memCommentTextarea" class="tactile-textarea" style="min-height:110px; margin:0;" placeholder="Add agenda, meeting points, or notes for instant call replies..."></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="nav-pill" id="btnCancelComment">Cancel</button>
+        <button type="button" id="saveCommentBtn" class="nav-pill active">Save Comment</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="status-toast"></div>
+
+  <script>
+    (function () {
+      var BACKEND_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxQjTrz0YYOGKMpxyQyefgt8RfR28FG0ThzWiRLKqMQPXWlkBJhSghmFFNamN3pp_fg/exec';
+
+      var appState = {
+        config: {
+          ACTIVE_GPU: 'Hugging Face GPU',
+          HF_GPU_SPACE: 'mrfakename/E2-F5-TTS',
+          ACTIVE_MODEL: 'F5-TTS (My Own Model)'
+        },
+        models: [{ Model_Name: 'F5-TTS (My Own Model)' }],
+        samples: [],
+        memories: [],
+        history: {}
+      };
+
+      var selectedMemoryText = '';
+      var selectedBoxColor = '#d9f0c7';
+      var editingMemoryId = null;
+      var recognition = null;
+      var micStream = null;
+      var listeningMode = null;
+      var isSavingMemory = false;
+
+      function el(id) { return document.getElementById(id); }
+
+      function showToast(msg) {
+        var t = el('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function callBackend(action, payload) {
+        var params = payload || {};
+        if (typeof google !== 'undefined' && google.script && google.script.run && window.location.hostname.indexOf('googleusercontent.com') !== -1) {
+          return new Promise(function (resolve, reject) {
+            var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+            if (action === 'getAppData') runner.getAppData();
+            else if (action === 'updateConfigValue') runner.updateConfigValue(params.key, params.value);
+            else if (action === 'addMemoryCard') runner.addMemoryCard(params.topicName, params.boxColor);
+            else if (action === 'updateMemoryComment') runner.updateMemoryComment(params.memoryId, params.commentText);
+            else if (action === 'deleteMemoryCard') runner.deleteMemoryCard(params.memoryId);
+            else if (action === 'getSampleAudioBase64') runner.getSampleAudioBase64(params.driveFileId);
+            else if (action === 'generateSmartSuggestions') runner.generateSmartSuggestions(params.transcript, params.memoryText);
+            else if (action === 'saveClonedAudio') runner.saveClonedAudio(params.base64Audio, params.mimeType, params.spokenText, params.modelUsed, params.sourceType);
+          });
+        }
+
+        var body = Object.assign({ action: action }, params);
+        return fetch(BACKEND_EXEC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.error) throw new Error(data.error);
+            return data;
+          });
+      }
+
+      function switchView(view) {
+        var panels = document.querySelectorAll('.view-panel');
+        for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+        el('btnNavMemory').classList.remove('active');
+        el('btnNavHistory').classList.remove('active');
+
+        el('view-' + view).classList.add('active');
+        if (view === 'memory') el('btnNavMemory').classList.add('active');
+        if (view === 'history') el('btnNavHistory').classList.add('active');
+      }
+
+      function openModal(id) { el(id).classList.add('open'); }
+      function closeModal(id) { el(id).classList.remove('open'); }
+
+      function renderModels() {
+        var sel = el('modelSelect');
+        sel.innerHTML = '';
+        var list = (appState.models && appState.models.length)
+          ? appState.models
+          : [{ Model_Name: 'F5-TTS (My Own Model)' }];
+
+        for (var i = 0; i < list.length; i++) {
+          if (!list[i].Model_Name) continue;
+          var opt = document.createElement('option');
+          opt.value = list[i].Model_Name;
+          opt.textContent = list[i].Model_Name;
+          sel.appendChild(opt);
+        }
+        if (appState.config.ACTIVE_MODEL) sel.value = appState.config.ACTIVE_MODEL;
+      }
+
+      function renderSamples() {
+        var sel = el('sampleSelect');
+        var list = appState.samples || [];
+        sel.innerHTML = '';
+
+        var allOpt = document.createElement('option');
+        allOpt.value = 'ALL';
+        allOpt.textContent = 'All Voice Trainings (' + list.length + ' Auto Blend)';
+        sel.appendChild(allOpt);
+
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          var opt = document.createElement('option');
+          opt.value = s.Drive_File_ID;
+          opt.textContent = s.Tone_Label || s.File_Name || ('Voice Sample ' + (i + 1));
+          sel.appendChild(opt);
+        }
+      }
+
+      function renderMemories() {
+        var grid = el('memoryGrid');
+        var strip = el('memoryStrip');
+        grid.innerHTML = '';
+        strip.innerHTML = '';
+
+        var genChip = document.createElement('button');
+        genChip.type = 'button';
+        genChip.className = 'mem-chip' + (!selectedMemoryText ? ' selected' : '');
+        genChip.textContent = 'General Call';
+        genChip.addEventListener('click', function () {
+          selectMemoryChip(genChip, '');
+        });
+        strip.appendChild(genChip);
+
+        var list = appState.memories || [];
+        for (var i = 0; i < list.length; i++) {
+          (function (m) {
+            var card = document.createElement('div');
+            card.className = 'mem-box';
+            card.style.background = m.Box_Color || '#d9f0c7';
+
+            var top = document.createElement('div');
+            top.className = 'mem-box-top';
+
+            var title = document.createElement('div');
+            title.className = 'mem-box-title';
+            title.textContent = m.Topic_Name;
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'del-x';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              removeMemory(m.Memory_ID);
+            });
+
+            top.appendChild(title);
+            top.appendChild(delBtn);
+
+            var body = document.createElement('div');
+            body.className = 'mem-box-text';
+            body.innerHTML = m.Brief_Text
+              ? escapeHtml(m.Brief_Text)
+              : '<span style="opacity:0.6;">Tap box to add comment...</span>';
+
+            var hint = document.createElement('div');
+            hint.className = 'mem-tap-hint';
+            hint.textContent = 'Tap to edit comment';
+
+            var wrapper = document.createElement('div');
+            wrapper.appendChild(top);
+            wrapper.appendChild(body);
+            card.appendChild(wrapper);
+            card.appendChild(hint);
+
+            card.addEventListener('click', function () {
+              openCommentEditor(m);
+            });
+            grid.appendChild(card);
+
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'mem-chip';
+            chip.textContent = m.Topic_Name;
+            chip.addEventListener('click', function () {
+              selectMemoryChip(chip, m.Topic_Name + ': ' + (m.Brief_Text || ''));
+            });
+            strip.appendChild(chip);
+          })(list[i]);
+        }
+      }
+
+      function selectMemoryChip(chipEl, text) {
+        var chips = document.querySelectorAll('.mem-chip');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.remove('selected');
+        chipEl.classList.add('selected');
+        selectedMemoryText = text;
+      }
+
+      function renderHistory() {
+        var container = el('historyContainer');
+        container.innerHTML = '';
+        var days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        for (var d = 0; d < days.length; d++) {
+          var day = days[d];
+          var items = (appState.history && appState.history[day]) || [];
+          var block = document.createElement('div');
+          block.className = 'day-block';
+
+          var header = document.createElement('div');
+          header.className = 'day-title';
+          header.innerHTML = '<span>' + day + ' Cloned Voices</span><span>' + items.length + '</span>';
+          block.appendChild(header);
+
+          if (items.length === 0) {
+            var empty = document.createElement('div');
+            empty.style.fontSize = '12px';
+            empty.style.color = '#686256';
+            empty.textContent = 'No cloned voices on ' + day + '.';
+            block.appendChild(empty);
+          } else {
+            for (var j = 0; j < items.length; j++) {
+              (function (item) {
+                var row = document.createElement('div');
+                row.className = 'hist-item';
+
+                var txt = document.createElement('div');
+                txt.className = 'hist-text';
+                txt.textContent = item.Text;
+
+                var meta = document.createElement('div');
+                meta.className = 'hist-meta';
+
+                var badge = document.createElement('span');
+                badge.className = 'badge-tag';
+                badge.textContent = (item.Source_Type || 'Manual') + ' • ' + ((item.Timestamp || '').split(' ')[1] || '');
+
+                var btns = document.createElement('div');
+                btns.className = 'hist-btns';
+
+                var playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'mini-btn';
+                playBtn.textContent = '▶ Play';
+                playBtn.addEventListener('click', function () {
+                  playHistoryAudio(item.Drive_File_ID);
+                });
+
+                var dlLink = document.createElement('a');
+                dlLink.className = 'mini-btn dl';
+                dlLink.href = item.Audio_URL;
+                dlLink.target = '_blank';
+                dlLink.setAttribute('download', '');
+                dlLink.textContent = '⬇ Download';
+
+                btns.appendChild(playBtn);
+                btns.appendChild(dlLink);
+                meta.appendChild(badge);
+                meta.appendChild(btns);
+                row.appendChild(txt);
+                row.appendChild(meta);
+                block.appendChild(row);
+              })(items[j]);
+            }
+          }
+          container.appendChild(block);
+        }
+      }
+
+      function getReferenceAudioBlob(targetSamples) {
+        if (targetSamples.length === 1) {
+          return callBackend('getSampleAudioBase64', { driveFileId: targetSamples[0].Drive_File_ID })
+            .then(function (res) {
+              var bin = atob(res.base64);
+              var bytes = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              return {
+                blob: new Blob([bytes], { type: res.mimeType || 'audio/mpeg' }),
+                fileName: res.name || 'ref.mp3'
+              };
+            });
+        }
+
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        var audioCtx = new AudioCtx();
+        var promises = targetSamples.map(function (s) {
+          return callBackend('getSampleAudioBase64', { driveFileId: s.Drive_File_ID })
+            .then(function (res) {
+              var bin = atob(res.base64);
+              var bytes = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              return audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            });
+        });
+
+        return Promise.all(promises).then(function (buffers) {
+          var sampleRate = buffers[0].sampleRate;
+          var perClipMax = Math.floor((sampleRate * 14) / buffers.length);
+          var totalLen = 0;
+          var slices = [];
+
+          for (var i = 0; i < buffers.length; i++) {
+            var chan = buffers[i].getChannelData(0);
+            var take = Math.min(chan.length, perClipMax);
+            slices.push(chan.subarray(0, take));
+            totalLen += take;
+          }
+
+          var merged = new Float32Array(totalLen);
+          var offset = 0;
+          for (var j = 0; j < slices.length; j++) {
+            merged.set(slices[j], offset);
+            offset += slices[j].length;
+          }
+          return {
+            blob: encodeWavBlob(merged, sampleRate),
+            fileName: 'blended_trainings.wav'
+          };
+        });
+      }
+
+      function encodeWavBlob(samples, sampleRate) {
+        var buffer = new ArrayBuffer(44 + samples.length * 2);
+        var view = new DataView(buffer);
+        function writeStr(off, str) {
+          for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+
+        var idx = 44;
+        for (var i = 0; i < samples.length; i++, idx += 2) {
+          var s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      }
+
+      function resolveGradioBaseUrl() {
+        var gpuChoice = el('gpuSelect').value;
+        var spaceOrUrl = (appState.config && appState.config.HF_GPU_SPACE) || 'mrfakename/E2-F5-TTS';
+        if (gpuChoice === 'My Own PC GPU' && appState.config.OWN_PC_GPU_URL) {
+          spaceOrUrl = appState.config.OWN_PC_GPU_URL;
+        } else if (gpuChoice === 'Google Free GPU' && appState.config.GOOGLE_FREE_GPU_URL) {
+          spaceOrUrl = appState.config.GOOGLE_FREE_GPU_URL;
+        }
+        spaceOrUrl = spaceOrUrl.replace(/\/+$/, '');
+        if (/^https?:\/\//i.test(spaceOrUrl)) return spaceOrUrl;
+        var slug = spaceOrUrl.toLowerCase().replace('/', '-').replace(/[^a-z0-9-]/g, '-');
+        return 'https://' + slug + '.hf.space';
+      }
+
+      function callF5TtsDirect(baseUrl, refBlob, fileName, refText, genText) {
+        var formData = new FormData();
+        formData.append('files', refBlob, fileName);
+
+        return fetch(baseUrl + '/gradio_api/upload', {
+          method: 'POST',
+          body: formData
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('Audio upload failed (' + r.status + ')');
+            return r.json();
+          })
+          .then(function (uploadedPaths) {
+            var serverPath = uploadedPaths[0];
+            var payload = {
+              data: [
+                { path: serverPath, meta: { _type: 'gradio.FileData' } },
+                refText || '',
+                genText,
+                false,
+                0.15,
+                32,
+                1.0
+              ]
+            };
+            return fetch(baseUrl + '/gradio_api/call/basic_tts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          })
+          .then(function (r) {
+            if (!r.ok) throw new Error('F5-TTS call failed (' + r.status + ')');
+            return r.json();
+          })
+          .then(function (job) {
+            return fetch(baseUrl + '/gradio_api/call/basic_tts/' + job.event_id);
+          })
+          .then(function (r) {
+            return r.text();
+          })
+          .then(function (sseText) {
+            var lines = sseText.split('\n');
+            var lastData = null;
+            for (var i = 0; i < lines.length; i++) {
+              if (lines[i].indexOf('data: ') === 0) {
+                lastData = lines[i].substring(6).trim();
+              }
+            }
+            if (!lastData) throw new Error('Empty response from F5-TTS GPU.');
+            var parsed = JSON.parse(lastData);
+            var audioObj = Array.isArray(parsed) ? parsed[0] : null;
+            if (!audioObj) throw new Error('F5-TTS queue busy—try again in a moment.');
+            if (audioObj.url) return audioObj.url;
+            if (audioObj.path) return baseUrl + '/gradio_api/file=' + audioObj.path;
+            throw new Error('Could not read audio URL.');
+          });
+      }
+
+      function runClone(overrideText, sourceType) {
+        var text = (overrideText || el('cloneText').value || '').trim();
+        if (!text) return showToast('Type some text first');
+
+        var btn = el('cloneBtn');
+        btn.disabled = true;
+        btn.textContent = 'Cloning...';
+
+        var samples = appState.samples || [];
+        if (!samples.length) {
+          btn.disabled = false;
+          btn.textContent = 'Clone';
+          return showToast('No voice files found in your Drive folder.');
+        }
+
+        var selectedId = el('sampleSelect').value;
+        var targetSamples = selectedId === 'ALL'
+          ? samples
+          : samples.filter(function (s) { return s.Drive_File_ID === selectedId; });
+
+        var refTranscript = targetSamples
+          .map(function (s) { return s.Ref_Transcript; })
+          .filter(Boolean)
+          .join(' ');
+
+        var baseUrl = resolveGradioBaseUrl();
+
+        getReferenceAudioBlob(targetSamples)
+          .then(function (refData) {
+            return callF5TtsDirect(baseUrl, refData.blob, refData.fileName, refTranscript, text);
+          })
+          .then(function (audioUrl) {
+            return fetch(audioUrl);
+          })
+          .then(function (resp) {
+            return resp.blob();
+          })
+          .then(function (outBlob) {
+            var localUrl = URL.createObjectURL(outBlob);
+            var player = el('audioPlayer');
+            el('playerBar').style.display = 'flex';
+            player.src = localUrl;
+            player.play();
+
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              var b64 = reader.result.split(',')[1];
+              var modelName = el('modelSelect').value || 'F5-TTS (My Own Model)';
+              callBackend('saveClonedAudio', {
+                base64Audio: b64,
+                mimeType: outBlob.type || 'audio/wav',
+                spokenText: text,
+                modelUsed: modelName,
+                sourceType: sourceType || 'Manual'
+              }).then(function (savedItem) {
+                var day = savedItem.Day_Of_Week;
+                if (!appState.history[day]) appState.history[day] = [];
+                appState.history[day].unshift(savedItem);
+                renderHistory();
+              });
+            };
+            reader.readAsDataURL(outBlob);
+            showToast('Cloned & speaking!');
+          })
+          .catch(function (err) {
+            showToast('Error: ' + (err && err.message ? err.message : err));
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.textContent = 'Clone';
+          });
+      }
+
+      function toggleLiveListen(mode) {
+        if (listeningMode) {
+          if (recognition) { try { recognition.stop(); } catch (e) {} }
+          if (micStream) {
+            micStream.getTracks().forEach(function (t) { t.stop(); });
+            micStream = null;
+          }
+          listeningMode = null;
+          el('btnLiveMic').classList.remove('recording');
+          el('btnMeetingListen').classList.remove('recording');
+          showToast('Stopped listening');
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Microphone API unavailable in this browser');
+          return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then(function (stream) {
+            micStream = stream;
+            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+              showToast('Phone mic ON, speech text unavailable in this browser');
+              return;
+            }
+
+            listeningMode = mode;
+            el(mode === 'mic' ? 'btnLiveMic' : 'btnMeetingListen').classList.add('recording');
+            el('liveTranscript').textContent = 'Listening now... speak near your phone mic.';
+
+            recognition = new SpeechRec();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+
+            var debounceTimer = null;
+            recognition.onresult = function (event) {
+              var transcript = '';
+              for (var i = 0; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+              }
+              el('liveTranscript').textContent = transcript;
+
+              clearTimeout(debounceTimer);
+              debounceTimer = setTimeout(function () {
+                if (transcript.trim().length > 3) {
+                  fetchInstantSuggestions(transcript.trim());
+                }
+              }, 1000);
+            };
+
+            recognition.onend = function () {
+              if (listeningMode) {
+                try { recognition.start(); } catch (e) {}
+              }
+            };
+
+            recognition.start();
+            showToast('Phone mic is ON');
+          })
+          .catch(function (err) {
+            showToast('Mic blocked: ' + (err && err.message ? err.message : 'Allow Microphone permission in Chrome'));
+          });
+      }
+
+      function fetchInstantSuggestions(transcript) {
+        callBackend('generateSmartSuggestions', {
+          transcript: transcript,
+          memoryText: selectedMemoryText
+        }).then(function (replies) {
+          var list = el('suggestionsList');
+          list.innerHTML = '';
+          (replies || []).forEach(function (reply) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'suggestion-card';
+            card.innerHTML = '<span>' + escapeHtml(reply) + '</span><span>🔊</span>';
+            card.addEventListener('click', function () {
+              el('cloneText').value = reply;
+              runClone(reply, 'Suggested');
+            });
+            list.appendChild(card);
+          });
+        });
+      }
+
+      function playHistoryAudio(fileId) {
+        showToast('Loading audio...');
+        callBackend('getSampleAudioBase64', { driveFileId: fileId }).then(function (res) {
+          var audio = new Audio('data:' + res.mimeType + ';base64,' + res.base64);
+          audio.play();
+        });
+      }
+
+      function openCommentEditor(mem) {
+        editingMemoryId = mem.Memory_ID;
+        el('commentModalTitle').textContent = mem.Topic_Name;
+        el('memCommentTextarea').value = mem.Brief_Text || '';
+        openModal('commentModal');
+      }
+
+      function removeMemory(id) {
+        callBackend('deleteMemoryCard', { memoryId: id }).then(function (mems) {
+          appState.memories = mems;
+          renderMemories();
+          showToast('Memory deleted');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        el('brandHomeBtn').addEventListener('click', function () { switchView('home'); });
+        el('btnNavMemory').addEventListener('click', function () { switchView('memory'); });
+        el('btnNavHistory').addEventListener('click', function () { switchView('history'); });
+        el('btnBackFromMemory').addEventListener('click', function () { switchView('home'); });
+        el('btnBackFromHistory').addEventListener('click', function () { switchView('home'); });
+
+        el('btnOpenGpuModal').addEventListener('click', function () { openModal('gpuModal'); });
+        el('btnCancelGpu').addEventListener('click', function () { closeModal('gpuModal'); });
+        el('btnSaveGpu').addEventListener('click', function () {
+          var pcUrl = el('inputOwnPcUrl').value.trim();
+          var colabUrl = el('inputColabUrl').value.trim();
+          var hfSpace = el('inputHfSpace').value.trim() || 'mrfakename/E2-F5-TTS';
+          appState.config.OWN_PC_GPU_URL = pcUrl;
+          appState.config.GOOGLE_FREE_GPU_URL = colabUrl;
+          appState.config.HF_GPU_SPACE = hfSpace;
+          callBackend('updateConfigValue', { key: 'OWN_PC_GPU_URL', value: pcUrl });
+          callBackend('updateConfigValue', { key: 'GOOGLE_FREE_GPU_URL', value: colabUrl });
+          callBackend('updateConfigValue', { key: 'HF_GPU_SPACE', value: hfSpace });
+          closeModal('gpuModal');
+          showToast('GPU settings saved');
+        });
+
+        el('gpuSelect').addEventListener('change', function () {
+          var val = el('gpuSelect').value;
+          appState.config.ACTIVE_GPU = val;
+          callBackend('updateConfigValue', { key: 'ACTIVE_GPU', value: val });
+          if (val === 'My Own PC GPU' && !appState.config.OWN_PC_GPU_URL) {
+            openModal('gpuModal');
+          } else {
+            showToast('GPU: ' + val);
+          }
+        });
+
+        el('modelSelect').addEventListener('change', function () {
+          callBackend('updateConfigValue', { key: 'ACTIVE_MODEL', value: el('modelSelect').value });
+        });
+
+        el('cloneBtn').addEventListener('click', function () { runClone(null, 'Manual'); });
+        el('btnLiveMic').addEventListener('click', function () { toggleLiveListen('mic'); });
+        el('btnMeetingListen').addEventListener('click', function () { toggleLiveListen('meeting'); });
+
+        el('btnOpenAddMemory').addEventListener('click', function () { openModal('memoryModal'); });
+        el('btnCancelMemory').addEventListener('click', function () { closeModal('memoryModal'); });
+
+        var dots = document.querySelectorAll('.color-dot');
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].addEventListener('click', function () {
+            for (var k = 0; k < dots.length; k++) dots[k].classList.remove('selected');
+            this.classList.add('selected');
+            selectedBoxColor = this.getAttribute('data-color');
+          });
+        }
+
+        el('saveMemTopicBtn').addEventListener('click', function () {
+          if (isSavingMemory) return;
+          var name = el('memNameInput').value.trim();
+          if (!name) return showToast('Enter a topic name');
+
+          isSavingMemory = true;
+          var btn = el('saveMemTopicBtn');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+
+          callBackend('addMemoryCard', { topicName: name, boxColor: selectedBoxColor })
+            .then(function (mems) {
+              isSavingMemory = false;
+              btn.disabled = false;
+              btn.textContent = 'Save';
+              appState.memories = mems;
+              renderMemories();
+              closeModal('memoryModal');
+              el('memNameInput').value = '';
+              showToast('Memory box added!');
+            })
+            .catch(function (err) {
+              isSavingMemory = false;
+              btn.disabled = false;
+              btn.textContent = 'Save';
+              showToast('Error: ' + err.message);
+            });
+        });
+
+        el('btnCancelComment').addEventListener('click', function () { closeModal('commentModal'); });
+        el('saveCommentBtn').addEventListener('click', function () {
+          if (!editingMemoryId) return;
+          var comment = el('memCommentTextarea').value.trim();
+          var btn = el('saveCommentBtn');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+
+          callBackend('updateMemoryComment', { memoryId: editingMemoryId, commentText: comment })
+            .then(function (mems) {
+              btn.disabled = false;
+              btn.textContent = 'Save Comment';
+              appState.memories = mems;
+              renderMemories();
+              closeModal('commentModal');
+              showToast('Comment saved!');
+            })
+            .catch(function (err) {
+              btn.disabled = false;
+              btn.textContent = 'Save Comment';
+              showToast('Error: ' + err.message);
+            });
+        });
+
+        renderModels();
+        renderSamples();
+        renderMemories();
+        renderHistory();
+
+        callBackend('getAppData')
+          .then(function (data) {
+            if (!data) return;
+            appState = data;
+            if (data.config) {
+              el('gpuSelect').value = data.config.ACTIVE_GPU || 'Hugging Face GPU';
+              el('inputOwnPcUrl').value = data.config.OWN_PC_GPU_URL || '';
+              el('inputColabUrl').value = data.config.GOOGLE_FREE_GPU_URL || '';
+              el('inputHfSpace').value = data.config.HF_GPU_SPACE || 'mrfakename/E2-F5-TTS';
+            }
+            renderModels();
+            renderSamples();
+            renderMemories();
+            renderHistory();
+          })
+          .catch(function (err) {
+            showToast('Sheet sync error: ' + (err && err.message ? err.message : err));
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
